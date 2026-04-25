@@ -304,6 +304,10 @@ class Calculator:
         if self.is_new_calculation:
             self.expression = ""
             self.is_new_calculation = False
+        
+        if self.expression and self.expression[-1] in '0123456789.)':
+            self.expression += '×'
+        
         self.expression += str(math.pi)
         self._update_display()
         self.result = ""
@@ -312,6 +316,10 @@ class Calculator:
         if self.is_new_calculation:
             self.expression = ""
             self.is_new_calculation = False
+        
+        if self.expression and self.expression[-1] in '0123456789.)':
+            self.expression += '×'
+        
         self.expression += str(math.e)
         self._update_display()
         self.result = ""
@@ -320,8 +328,28 @@ class Calculator:
         if self.result != "":
             return float(self.result)
         elif self.expression != "":
-            return float(self.expression)
+            try:
+                return float(self.expression)
+            except:
+                return self._evaluate_expression(self.expression)
         return 0.0
+    
+    def _evaluate_expression(self, expr):
+        try:
+            temp_expr = expr
+            temp_expr = temp_expr.replace('×', '*')
+            temp_expr = temp_expr.replace('÷', '/')
+            temp_expr = temp_expr.replace('^', '**')
+            
+            open_count = temp_expr.count('(')
+            close_count = temp_expr.count(')')
+            for _ in range(open_count - close_count):
+                temp_expr += ')'
+            
+            result = eval(temp_expr)
+            return float(result)
+        except:
+            raise ValueError("无法计算表达式")
     
     def _set_result(self, result):
         if result.is_integer():
